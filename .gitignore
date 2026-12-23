@@ -1,0 +1,30 @@
+# Build outputs & binaries
+build/
+apc
+apc.exe
+a.out
+*.o
+*.obj
+*.out
+*.exe
+*.d
+
+# Debug & profiling artifacts
+*.dSYM/
+*.pdb
+*.ilk
+*.gcda
+*.gcno
+*.gcov
+vgcore.*
+
+# Editor & IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS metadata
+.DS_Store
+Thumbs.db

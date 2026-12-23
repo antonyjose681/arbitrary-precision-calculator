@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.os }} / ${{ matrix.cc }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc
+            run_sanitizers: true
+          - os: ubuntu-latest
+            cc: clang
+            run_sanitizers: true
+          - os: macos-latest
+            cc: clang
+            run_sanitizers: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build
+        run: make CC=${{ matrix.cc }}
+
+      - name: Run unit tests
+        run: make CC=${{ matrix.cc }} test
+
+      - name: Run CLI smoke tests
+        run: |
+          test "$(./apc 762345678911232344455522 + 119835485936279949364)" = "762465514397168624404886"
+          test "$(./apc 762345678911232344455522 - 119835485936279949364)" = "762225843425296064506158"
+          test "$(./apc 762345678911232344455522 x 119835485936279949364)" = "91356064883750773594387361915825144310188008"
+          test "$(./apc 762345678911232344455522 / 119835485936279949364)" = "6361.60209936974722456957"
+          test "$(./apc -s 0 723489682365828683261324790262851045214441399101 / 801038018301830183030138381811)" = "903190193019301391"
+          test "$(./apc 933738391391839183913193819389 % 9810308310831083)" = "5314376719615855"
+          test "$(printf '10.5 / 0.25\n-3 + 5\n' | ./apc | tr '\n' ' ')" = "42 2 "
+          ! ./apc 10 / 0
+
+      - name: Run AddressSanitizer & UndefinedBehaviorSanitizer
+        if: matrix.run_sanitizers
+        run: make CC=${{ matrix.cc }} sanitize
